@@ -1,4 +1,4 @@
-NAILit - Maize Leaf Disease Analyser
+**NAILit - Maize Leaf Disease Analyser**
 
 A JavaFX desktop application that helps farmers and agricultural researchers detect disease in maize leaves. Built as a data structures and algorithms project.
 
