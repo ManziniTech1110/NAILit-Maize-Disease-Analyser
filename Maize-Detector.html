@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Built the NAILit demo in the same style as my other models. The intro
+       (atom -> phoenix -> Lethabo Manzini) and the main menu match the SA Survival
+       Tour and Business Sales Manager shells so the portfolio looks like one body
+       of work. After the Enter button, the demo opens into the NAILit analyser
+       with built-in test leaves so nobody needs their own photos to try it.
+       No Tailwind CDN, no external fonts, everything inline for offline use. -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAILit - Maize Leaf Disease Analyser</title>
+  <style>
+    /* Reset and base palette carried over from SA Survival Tour so the portfolio
+       stays consistent. Midnight navy for the intro canvas, light mode for the
+       menu and the analyser so the leaf colours are readable. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, select { font-family: inherit; font-size: 100%; color: inherit; }
+    table { border-collapse: collapse; }
+    a { color: inherit; }
+
+    /* Utility layer, same approach as the other models */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .inline-flex { display: inline-flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .self-start { align-self: flex-start; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .top-5 { top: 1.25rem; }
+    .right-5 { right: 1.25rem; }
+    .bottom-6 { bottom: 1.5rem; }
+    .left-1\/2 { left: 50%; }
+    .top-1\/4 { top: 25%; }
+    .left-1\/3 { left: 33.333333%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .z-\[90\] { z-index: 90; }
+    .z-\[100\] { z-index: 100; }
+    .z-\[120\] { z-index: 120; }
+    .w-full { width: 100%; }
+    .w-1\.5 { width: 0.375rem; }
+    .w-3 { width: 0.75rem; }
+    .w-48 { width: 12rem; }
+    .w-28 { width: 7rem; }
+    .w-\[440px\] { width: 440px; }
+    .w-\[540px\] { width: 540px; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .max-w-6xl { max-width: 72rem; }
+    .h-1 { height: 0.25rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3 { height: 0.75rem; }
+    .h-12 { height: 3rem; }
+    .h-24 { height: 6rem; }
+    .h-28 { height: 7rem; }
+    .h-48 { height: 12rem; }
+    .h-full { height: 100%; }
+    .h-\[440px\] { height: 440px; }
+    .h-\[540px\] { height: 540px; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[16px\] { min-height: 16px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .my-auto { margin-top: auto; margin-bottom: auto; }
+    .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-8 { padding: 2rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-7 { padding-left: 1.75rem; padding-right: 1.75rem; }
+    .px-9 { padding-left: 2.25rem; padding-right: 2.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-2\.5 { padding-bottom: 0.625rem; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-\[0\.2em\] { letter-spacing: 0.2em; }
+    .tracking-\[0\.22em\] { letter-spacing: 0.22em; }
+    .tracking-\[0\.25em\] { letter-spacing: 0.25em; }
+    .leading-\[1\.15\] { line-height: 1.15; }
+    .leading-relaxed { line-height: 1.625; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .underline { text-decoration: underline; }
+    .underline-offset-4 { text-underline-offset: 4px; }
+
+    /* Colors */
+    .bg-\[\#050811\] { background-color: #050811; }
+    .bg-white { background-color: #ffffff; }
+    .bg-white\/95 { background-color: rgba(255, 255, 255, 0.95); }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-200\/70 { background-color: rgba(226, 232, 240, 0.7); }
+    .bg-slate-800\/80 { background-color: rgba(30, 41, 59, 0.8); }
+    .bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.8); }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-400\/20 { background-color: rgba(251, 191, 36, 0.2); }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-400\/20 { background-color: rgba(52, 211, 153, 0.2); }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-indigo-50 { background-color: #eef2ff; }
+    .bg-indigo-100 { background-color: #e0e7ff; }
+    .bg-indigo-600 { background-color: #4f46e5; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-100 { background-color: #ffe4e6; }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, #fffbeb, #ffffff, #ecfdf5); }
+    .bg-gradient-to-r { background-image: linear-gradient(to right, var(--grad-from), var(--grad-via), var(--grad-to)); }
+    .from-cyan-400 { --grad-from: #22d3ee; }
+    .via-amber-400 { --grad-via: #fbbf24; }
+    .to-emerald-400 { --grad-to: #34d399; }
+    .from-emerald-400 { --grad-from: #34d399; }
+    .via-teal-300 { --grad-via: #5eead4; }
+    .to-amber-300 { --grad-to: #fcd34d; }
+    .text-white { color: #ffffff; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-slate-950 { color: #020617; }
+    .text-amber-300\/80 { color: rgba(252, 211, 77, 0.8); }
+    .text-amber-400 { color: #fbbf24; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+    .text-amber-900 { color: #78350f; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .text-emerald-950 { color: #022c22; }
+    .text-indigo-600 { color: #4f46e5; }
+    .text-indigo-700 { color: #4338ca; }
+    .text-indigo-800 { color: #3730a3; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-800 { color: #9f1239; }
+    .text-rose-900 { color: #881337; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-700\/60 { border-color: rgba(51, 65, 85, 0.6); }
+    .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-emerald-200 { border-color: #a7f3d0; }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-emerald-500 { border-color: #10b981; }
+    .border-rose-200 { border-color: #fecdd3; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.12); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.15); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.22); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45); }
+    .blur-\[130px\] { filter: blur(130px); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .backdrop-blur-xl { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .opacity-0 { opacity: 0; }
+    .pointer-events-none { pointer-events: none; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-visible { overflow: visible; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .transition { transition: all 0.2s ease; }
+    .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+    .hover\:bg-slate-800:hover { background-color: #1e293b; }
+    .hover\:bg-emerald-500:hover { background-color: #10b981; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:text-amber-700:hover { color: #b45309; }
+    @media (min-width: 640px) {
+      .sm\:block { display: block; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:self-center { align-self: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:w-32 { width: 8rem; }
+      .sm\:h-32 { height: 8rem; }
+      .sm\:w-64 { width: 16rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:p-11 { padding: 2.75rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:px-12 { padding-left: 3rem; padding-right: 3rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:text-5xl { font-size: 3rem; line-height: 1.1; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* Animations, same names as the other models so the portfolio stays consistent */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.85), 0 10px 25px -5px rgba(234, 179, 8, 0.4); }
+      70% { box-shadow: 0 0 0 14px rgba(234, 179, 8, 0), 0 10px 25px -5px rgba(234, 179, 8, 0.2); }
+      100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0), 0 10px 25px -5px rgba(234, 179, 8, 0.2); }
+    }
+    @keyframes floatBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -5px); }
+    }
+    .spotlight-target {
+      position: relative;
+      z-index: 20;
+      outline: 3px solid #eab308 !important;
+      outline-offset: 3px;
+      animation: pulseRing 1.8s infinite;
+      border-radius: 0.85rem;
+    }
+    .press-here-badge {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      animation: floatBounce 1.2s ease-in-out infinite;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .press-here-badge::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px 5px 0;
+      border-style: solid;
+      border-color: #ca8a04 transparent transparent transparent;
+    }
+    @keyframes ctaBlinkGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(16, 185, 129, 0.75), 0 0 44px rgba(234, 179, 8, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.35); filter: brightness(1.06); }
+      50% { transform: scale(1.045); box-shadow: 0 0 40px rgba(16, 185, 129, 1), 0 0 72px rgba(234, 179, 8, 0.85), inset 0 0 20px rgba(255, 255, 255, 0.65); filter: brightness(1.26); }
+    }
+    .cta-blink-btn { animation: ctaBlinkGlow 1.35s ease-in-out infinite; }
+    @keyframes stageDustOut {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px) brightness(1); }
+      55% { opacity: 0.45; transform: scale(1.03) translateY(-10px); filter: blur(4px) brightness(1.35); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-24px); filter: blur(14px) brightness(1.6); }
+    }
+    @keyframes stageDustIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(22px); filter: blur(12px) brightness(1.4); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px) brightness(1); }
+    }
+    .stage-dust-exit { animation: stageDustOut 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+    .stage-dust-enter { animation: stageDustIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .overlay-fade-out { opacity: 0; pointer-events: none; transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .overlay-fade-in { opacity: 1 !important; pointer-events: auto !important; transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .pie-slice { transition: transform 0.25s ease, opacity 0.25s ease; transform-origin: 110px 110px; cursor: pointer; }
+    .pie-slice:hover { transform: scale(1.05); opacity: 0.92; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Dust transition canvas -->
+  <canvas id="dustTransitionCanvas" class="fixed inset-0 z-[120] pointer-events-none hidden"></canvas>
+
+  <!-- Intro overlay: atom -> phoenix -> Lethabo Manzini -->
+  <div id="cinematicIntroOverlay" class="fixed inset-0 z-[100] bg-[#050811] flex items-center justify-center overflow-hidden select-none">
+    <canvas id="introCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none">
+      <div class="w-48 sm:w-64 h-1 bg-slate-800/80 rounded-full overflow-hidden border border-slate-700/60">
+        <div id="introTimelineBar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-emerald-400 w-0"></div>
+      </div>
+      <span id="introCaptionTag" class="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-300/80">
+        Initializing Quantum Model...
+      </span>
+    </div>
+    <button id="skipIntroBtn" type="button"
+      class="absolute top-5 right-5 z-30 px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700/80 backdrop-blur-md transition cursor-pointer">
+      Skip Intro &rarr;
+    </button>
+  </div>
+
+  <!-- Main menu, same layout as the other models -->
+  <div id="mainMenuOverlay" class="fixed inset-0 z-[90] bg-gradient-to-br from-amber-50 via-white to-emerald-50 text-slate-900 flex items-center justify-center p-4 sm:p-8 overflow-y-auto opacity-0 pointer-events-none">
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full bg-amber-400/20 blur-[130px]"></div>
+      <div class="absolute bottom-0 left-1/3 w-[440px] h-[440px] rounded-full bg-emerald-400/20 blur-[130px]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-3xl w-full bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl p-8 sm:p-11 shadow-2xl text-center space-y-6 my-auto">
+      <div class="flex justify-center">
+        <svg viewBox="0 0 400 400" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-xl" role="img" aria-label="ManDATA TECHzini logo">
+          <defs>
+            <clipPath id="innerLogoClip"><circle cx="200" cy="200" r="144" /></clipPath>
+            <path id="topArcPath" d="M 52,200 A 148,148 0 1,1 348,200" />
+            <path id="bottomArcPath" d="M 48,212 A 154,154 0 0,0 352,212" />
+            <linearGradient id="suitGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2c3545" />
+              <stop offset="100%" stop-color="#171d28" />
+            </linearGradient>
+            <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a66f53" />
+              <stop offset="60%" stop-color="#8b563c" />
+              <stop offset="100%" stop-color="#6e402a" />
+            </linearGradient>
+          </defs>
+          <circle cx="200" cy="200" r="198" fill="#0d2542" />
+          <circle cx="200" cy="200" r="147" fill="none" stroke="#4ef2d2" stroke-width="4.5" />
+          <circle cx="200" cy="200" r="154" fill="none" stroke="#22b8cf" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7" />
+          <g stroke="#38d9a9" stroke-width="2" fill="none" opacity="0.85">
+            <path d="M 44 135 L 26 146 L 26 254 L 44 265" />
+            <path d="M 356 135 L 374 146 L 374 254 L 356 265" />
+            <rect x="64" y="176" width="8" height="48" stroke="#4ef2d2" />
+            <rect x="328" y="176" width="8" height="48" stroke="#4ef2d2" />
+          </g>
+          <circle cx="38" cy="122" r="4" fill="#4ef2d2" />
+          <circle cx="38" cy="278" r="4" fill="#4ef2d2" />
+          <circle cx="362" cy="122" r="4" fill="#4ef2d2" />
+          <circle cx="362" cy="278" r="4" fill="#4ef2d2" />
+          <text fill="#4ef2d2" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="900" font-size="33" letter-spacing="1.5">
+            <textPath href="#topArcPath" startOffset="50%" text-anchor="middle">ManDATA TECHzini</textPath>
+          </text>
+          <text fill="#4ef2d2" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="25" letter-spacing="2">
+            <textPath href="#bottomArcPath" startOffset="50%" text-anchor="middle">LETHABO MANZINI</textPath>
+          </text>
+          <g clip-path="url(#innerLogoClip)">
+            <rect x="50" y="50" width="300" height="300" fill="#102a4a" />
+            <g stroke="#2b5b84" stroke-width="1.5" fill="none" opacity="0.75">
+              <path d="M 85 95 L 115 95 L 115 165 L 95 185" />
+              <circle cx="85" cy="95" r="3" />
+              <path d="M 315 105 L 285 105 L 285 180 L 310 205" />
+              <circle cx="315" cy="105" r="3" />
+              <path d="M 75 235 L 110 235 L 110 275" />
+              <path d="M 325 235 L 290 235 L 290 275" />
+            </g>
+            <path d="M 62 355 C 74 295, 118 274, 156 264 L 244 264 C 282 274, 326 295, 338 355 Z" fill="url(#suitGrad)" stroke="#0b111a" stroke-width="2.5" />
+            <polygon points="162,258 238,258 224,348 176,348" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+            <polygon points="156,262 178,262 192,348 144,348" fill="#1e2634" stroke="#0b111a" stroke-width="2" />
+            <polygon points="244,262 222,262 208,348 256,348" fill="#1e2634" stroke="#0b111a" stroke-width="2" />
+            <polygon points="191,278 209,278 205,294 195,294" fill="#233754" stroke="#0f172a" stroke-width="1.5" />
+            <polygon points="195,294 205,294 211,350 189,350" fill="#294061" stroke="#0f172a" stroke-width="1.5" />
+            <line x1="194" y1="308" x2="207" y2="316" stroke="#476996" stroke-width="2" />
+            <line x1="192" y1="324" x2="209" y2="333" stroke="#476996" stroke-width="2" />
+            <path d="M 168 218 L 168 264 Q 200 282 232 264 L 232 218 Z" fill="#7c4b34" stroke="#2d1810" stroke-width="2" />
+            <polygon points="166,246 196,276 174,292 156,264" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+            <polygon points="234,246 204,276 226,292 244,264" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="146" cy="176" rx="8" ry="16" fill="#7c4b34" stroke="#2d1810" stroke-width="2" />
+            <ellipse cx="254" cy="176" rx="8" ry="16" fill="#7c4b34" stroke="#2d1810" stroke-width="2" />
+            <path d="M 148 142 C 148 92, 252 92, 252 142 L 249 194 C 246 226, 222 246, 200 246 C 178 246, 154 226, 151 194 Z" fill="url(#skinGrad)" stroke="#2d1810" stroke-width="2.2" />
+            <path d="M 148 148 C 148 86, 252 86, 252 148 C 248 126, 236 116, 200 116 C 164 116, 152 126, 148 148 Z" fill="#231815" />
+            <path d="M 162 152 Q 176 146 190 151" fill="none" stroke="#1f1411" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M 210 151 Q 224 146 238 152" fill="none" stroke="#1f1411" stroke-width="3.5" stroke-linecap="round" />
+            <ellipse cx="176" cy="162" rx="10" ry="5.5" fill="#ffffff" stroke="#2d1810" stroke-width="1.5" />
+            <circle cx="176" cy="162" r="4.2" fill="#1e130f" />
+            <circle cx="174.5" cy="160.8" r="1.2" fill="#ffffff" />
+            <ellipse cx="224" cy="162" rx="10" ry="5.5" fill="#ffffff" stroke="#2d1810" stroke-width="1.5" />
+            <circle cx="224" cy="162" r="4.2" fill="#1e130f" />
+            <circle cx="222.5" cy="160.8" r="1.2" fill="#ffffff" />
+            <path d="M 196 164 L 193 190 Q 200 196 207 190 L 204 164" fill="none" stroke="#593220" stroke-width="2" stroke-linecap="round" />
+            <path d="M 189 192 Q 194 196 200 195 Q 206 196 211 192" fill="none" stroke="#3b1f13" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M 183 212 Q 194 207 200 209 Q 206 207 217 212 Q 200 215 183 212 Z" fill="#6d3a2c" />
+            <path d="M 184 212 Q 200 223 216 212 Q 200 215 184 212 Z" fill="#b87362" stroke="#4a261b" stroke-width="1.2" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold uppercase tracking-[0.22em]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Manzini's Prediction Lab
+        </div>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.15] pt-1">
+          NAILit:
+          <span class="block text-emerald-700 mt-1.5">
+            Maize Leaf Disease Analyser
+          </span>
+        </h1>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
+        A graph-based maize leaf disease classifier by <strong class="text-slate-900 font-semibold">Lethabo Manzini</strong>. Upload a leaf photo or use the built-in test leaves, run segmentation and BFS cluster detection, and get disease classification with per-class confidence intervals and treatment recommendations. Runs offline.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-slate-700">
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">Graph Segmentation</span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">BFS Clustering</span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">Confidence Intervals</span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">Similarity Matrix</span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">Offline</span>
+      </div>
+
+      <div class="pt-2 pb-1 flex flex-col items-center gap-4">
+        <button id="enterSimulationBtn" type="button"
+          class="cta-blink-btn px-9 sm:px-12 py-4 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 text-slate-950 font-extrabold text-sm sm:text-lg uppercase tracking-wider cursor-pointer border border-emerald-500 flex items-center gap-3">
+          <span>Enter The Analyser</span>
+          <span class="text-lg sm:text-xl">&rarr;</span>
+        </button>
+        <button id="replayIntroBtn" type="button"
+          class="text-xs font-semibold text-slate-500 hover:text-amber-700 transition underline underline-offset-4 cursor-pointer">
+          Replay Intro Sequence
+        </button>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 text-xs text-slate-500">
+        Disclaimer: Education and agricultural data analysis only. For crop management advice, consult your local extension officer.
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyser wrapper: opens after Enter The Analyser -->
+  <div id="analyserAppWrapper" class="min-h-screen flex flex-col bg-slate-100 text-slate-900 hidden">
+
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="globalBackBtn" type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 transition flex items-center gap-1.5 cursor-pointer">
+              <span>&larr; Back</span>
+            </button>
+            <div class="hidden sm:block">
+              <div class="text-xs font-bold text-amber-700 uppercase tracking-wider">Manzini's Prediction Lab</div>
+              <div class="text-xs text-slate-500">NAILit &bull; Maize Leaf Disease Analyser</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2" id="stageHeaderIndicators">
+            <div data-stage-dot="1" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950">Stage 1</div>
+            <span class="text-slate-400 text-xs">&rarr;</span>
+            <div data-stage-dot="2" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300">Stage 2</div>
+            <span class="text-slate-400 text-xs">&rarr;</span>
+            <div data-stage-dot="3" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300">Stage 3</div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="globalRestartBtn" type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 transition cursor-pointer">
+              Restart
+            </button>
+            <button id="globalExitBtn" type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 transition cursor-pointer">
+              Exit
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="stageViewport" class="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-8">
+
+      <!-- Stage 1: leaf input and classification -->
+      <section id="screenStage1" class="stage-screen hidden w-full max-w-6xl bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 space-y-6">
+        <div class="bg-emerald-50 text-slate-900 rounded-xl p-4 sm:p-5 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider">
+              Stage 1 of 3 &bull; Leaf Input &amp; Classification
+            </span>
+            <h2 class="text-base sm:text-xl font-bold text-slate-900">
+              Step 1: Press <span class="text-emerald-700">Load Built-In Test Leaves</span> then <span class="text-emerald-700">Run Classification</span>.
+            </h2>
+            <p class="text-xs text-slate-600">
+              The built-in leaves cover Healthy, Northern Leaf Blight, Common Rust, and Gray Leaf Spot. Each one is sampled into a 4x4 pixel block graph and classified by RGB colour rules.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white text-emerald-800 text-xs font-mono font-semibold border border-emerald-200">
+            Classifier.classifyRGB()
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div id="loadLeavesBtnWrapper" class="spotlight-target flex-1">
+            <span id="badgeStage1a" class="press-here-badge">STEP 1: CLICK HERE</span>
+            <button id="loadLeavesBtn" type="button"
+              class="w-full px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>Load Built-In Test Leaves</span>
+            </button>
+          </div>
+          <div id="uploadLeavesBtnWrapper" class="flex-1">
+            <button id="uploadLeavesBtn" type="button"
+              class="w-full px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>Upload Your Own Leaf Photos</span>
+            </button>
+            <input id="fileInput" type="file" accept="image/*" multiple style="display:none" />
+          </div>
+          <div>
+            <select id="seasonSelect" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 cursor-pointer">
+              <option value="SUMMER">Season: Summer (Green)</option>
+              <option value="AUTUMN">Season: Autumn (Yellow-Green)</option>
+              <option value="SPRING">Season: Spring (Light Green)</option>
+              <option value="WINTER">Season: Winter (Dormant)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="leafThumbStripWrapper" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Loaded Leaves</div>
+            <div id="leafCountTag" class="text-xs font-mono text-slate-500">0 leaves</div>
+          </div>
+          <div id="leafThumbStrip" class="flex gap-3 overflow-x-auto pb-2"></div>
+        </div>
+
+        <div id="stage1StatusBanner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+          <strong>Ready:</strong> Press <strong>Run Classification</strong> to segment each leaf into a graph and detect diseases.
+        </div>
+
+        <div id="runClassifyBtnWrapper" class="hidden spotlight-target">
+          <span id="badgeStage1b" class="press-here-badge">STEP 2: CLICK HERE</span>
+          <button id="runClassifyBtn" type="button"
+            class="w-full px-5 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>Run Classification on All Leaves</span>
+          </button>
+        </div>
+
+        <div id="stage1ResultsSection" class="hidden space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Classification Results</div>
+            <span class="text-xs font-mono text-slate-500">DiseaseClassifier</span>
+          </div>
+          <div id="stage1ResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button id="moveToStage2Btn" type="button"
+            class="hidden px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-400 font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2 cursor-pointer spotlight-target">
+            <span>Move to Stage 2: Similarity Matrix</span>
+            <span class="text-lg">&rarr;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stage 2: similarity matrix -->
+      <section id="screenStage2" class="stage-screen hidden w-full max-w-6xl bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 space-y-6">
+        <div class="bg-indigo-50 text-slate-900 rounded-xl p-4 sm:p-5 border border-indigo-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-indigo-600 text-white font-bold text-xs uppercase tracking-wider">
+              Stage 2 of 3 &bull; Pairwise Similarity Matrix
+            </span>
+            <h2 class="text-base sm:text-xl font-bold text-slate-900">
+              Step 2: Press <span class="text-indigo-700">Compute Similarity Matrix</span> to compare every leaf pair.
+            </h2>
+            <p class="text-xs text-slate-600">
+              Each pair of leaf graphs is compared vertex-to-vertex by RGB distance. Results show as a symmetric N by N grid with colour coding.
+            </p>
+          </div>
+          <div id="similarityBtnWrapper" class="spotlight-target">
+            <span id="badgeStage2" class="press-here-badge">STEP 3: CLICK HERE</span>
+            <button id="runSimilarityBtn" type="button"
+              class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-md flex items-center gap-2 transition cursor-pointer">
+              <span>Compute Similarity Matrix</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="similarityEmptyState" class="text-center py-10 space-y-2">
+          <div class="w-12 h-12 rounded-full bg-slate-200/80 mx-auto flex items-center justify-center text-slate-500 font-mono text-xs font-bold">N&times;N</div>
+          <div class="text-sm font-bold text-slate-700">Similarity matrix not yet computed</div>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">
+            Press <strong>Compute Similarity Matrix</strong> above. Needs at least 2 leaves loaded from Stage 1.
+          </p>
+        </div>
+
+        <div id="similarityMatrixSection" class="hidden space-y-4">
+          <div class="overflow-x-auto">
+            <table id="similarityTable" class="w-full text-left border-collapse text-xs"></table>
+          </div>
+          <div class="flex flex-wrap gap-3 justify-center text-xs">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#2d7a2d"></span><span>100% identical</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#8a8a1e"></span><span>80%+ high</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#2d4d8a"></span><span>60%+ moderate</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#8a5a2d"></span><span>Below 60% low</span></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button id="moveToStage3Btn" type="button"
+            class="hidden px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-400 font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2 cursor-pointer spotlight-target">
+            <span>Move to Stage 3: Full Analysis</span>
+            <span class="text-lg">&rarr;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Stage 3: full analysis with CI table -->
+      <section id="screenStage3" class="stage-screen hidden w-full max-w-6xl bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 space-y-6">
+        <div class="bg-amber-50 text-slate-900 rounded-xl p-4 sm:p-5 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider">
+              Stage 3 of 3 &bull; Full Analysis with Confidence Intervals
+            </span>
+            <h2 class="text-base sm:text-xl font-bold text-slate-900">
+              Step 3: Press <span class="text-amber-700">Run Full Analysis</span> for BFS cluster counts and 95% confidence intervals.
+            </h2>
+            <p class="text-xs text-slate-600">
+              Each disease class gets a 95% CI on R, G, and B channels: mean +/- 1.96 * sigma / sqrt(n), computed only on non-background leaf blocks.
+            </p>
+          </div>
+          <div id="analysisBtnWrapper" class="spotlight-target">
+            <span id="badgeStage3" class="press-here-badge">STEP 4: CLICK HERE</span>
+            <button id="runAnalysisBtn" type="button"
+              class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md flex items-center gap-2 transition cursor-pointer">
+              <span>Run Full Analysis</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="analysisEmptyState" class="text-center py-10 space-y-2">
+          <div class="w-12 h-12 rounded-full bg-slate-200/80 mx-auto flex items-center justify-center text-slate-500 font-mono text-xs font-bold">CI</div>
+          <div class="text-sm font-bold text-slate-700">Full analysis not yet run</div>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">
+            Press <strong>Run Full Analysis</strong> above to generate BFS cluster counts and 95% confidence intervals per disease class.
+          </p>
+        </div>
+
+        <div id="analysisResultsSection" class="hidden space-y-4">
+          <div id="analysisResultsGrid" class="space-y-4"></div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button id="exitToMenuBtn" type="button"
+            class="hidden px-7 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border-2 border-rose-200 font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2 cursor-pointer spotlight-target">
+            <span>Finish and Exit to Main Menu</span>
+            <span class="text-lg">&rarr;</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* Configuration constants, mirroring Config.java from the Java project */
+    const Config = {
+      BG_THRESHOLD_DARK: 45,
+      CLUSTER_THRESHOLD: 0.35,
+      BLOCK_SIZE: 4,
+      KNN_K: 3
+    };
+
+    /* Disease names */
+    const DISEASES = {
+      HEALTHY: "Healthy",
+      NORTHERN_BLIGHT: "Northern Leaf Blight",
+      COMMON_RUST: "Common Rust",
+      GRAY_LEAF_SPOT: "Gray Leaf Spot"
+    };
+
+    /* Season RGB ranges for the classifier */
+    const SEASONS = {
+      SUMMER: {
+        healthyG: [70, 160], healthyR: [30, 110],
+        blightR: [140, 220], blightG: [90, 160], blightB: [40, 90],
+        rustR: [150, 230], rustG: [60, 120], rustB: [30, 80],
+        grayR: [110, 170], grayG: [100, 150], grayB: [90, 140]
+      },
+      AUTUMN: {
+        healthyG: [90, 170], healthyR: [80, 150],
+        blightR: [150, 220], blightG: [100, 160], blightB: [40, 90],
+        rustR: [160, 230], rustG: [70, 130], rustB: [30, 80],
+        grayR: [120, 180], grayG: [100, 150], grayB: [90, 140]
+      },
+      SPRING: {
+        healthyG: [90, 180], healthyR: [60, 130],
+        blightR: [150, 220], blightG: [100, 160], blightB: [40, 90],
+        rustR: [160, 230], rustG: [70, 130], rustB: [30, 80],
+        grayR: [120, 180], grayG: [100, 150], grayB: [90, 140]
+      },
+      WINTER: {
+        healthyG: [50, 110], healthyR: [40, 100],
+        blightR: [140, 210], blightG: [90, 150], blightB: [40, 90],
+        rustR: [150, 220], rustG: [60, 120], rustB: [30, 80],
+        grayR: [110, 170], grayG: [100, 150], grayB: [90, 140]
+      }
+    };
+
+    /* Central state */
+    const state = {
+      currentStage: 1,
+      leaves: [],
+      nextId: 1,
+      season: "SUMMER",
+      classificationRun: false,
+      similarityRun: false,
+      analysisRun: false
+    };
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function round(v, d = 1) { return Number(v.toFixed(d)); }
+    function mean(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : 0; }
+    function stddev(arr, m) {
+      if (arr.length < 2) return 0;
+      return Math.sqrt(arr.map(v => (v - m) ** 2).reduce((a,b)=>a+b,0) / (arr.length - 1));
+    }
+    function colorDistance(a, b) {
+      return Math.sqrt((a.r-b.r)**2 + (a.g-b.g)**2 + (a.b-b.b)**2);
+    }
+    function isBackground(r, g, b) { return (r + g + b) / 3 < Config.BG_THRESHOLD_DARK; }
+    function rgbStr(r, g, b) { return `rgb(${r|0},${g|0},${b|0})`; }
+
+    /* ==========================================================
+       Intro animation, same 4-phase pattern as the other models
+       ========================================================== */
+    let introAnimFrame = null;
+    let introStartTime = null;
+    const INTRO_DURATION = 9500;
+
+    function startCinematicIntro() {
+      const overlay = document.getElementById("cinematicIntroOverlay");
+      const menu = document.getElementById("mainMenuOverlay");
+      const app = document.getElementById("analyserAppWrapper");
+      const canvas = document.getElementById("introCanvas");
+      const ctx = canvas.getContext("2d");
+      const bar = document.getElementById("introTimelineBar");
+      const caption = document.getElementById("introCaptionTag");
+
+      overlay.classList.remove("hidden", "overlay-fade-out");
+      menu.classList.remove("overlay-fade-in");
+      menu.classList.add("opacity-0", "pointer-events-none");
+      app.classList.add("hidden");
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const cx = W / 2;
+      const cy = H / 2;
+
+      const textTargets = [];
+      const off = document.createElement("canvas");
+      off.width = W;
+      off.height = H;
+      const octx = off.getContext("2d");
+      const fontSize = Math.max(26, Math.min(68, Math.floor(W * 0.062)));
+      octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillStyle = "#ffffff";
+      octx.fillText("LETHABO MANZINI", cx, cy);
+
+      const img = octx.getImageData(0, 0, W, H).data;
+      const step = W < 640 ? 4 : 5;
+      for (let y = 0; y < H; y += step) {
+        for (let x = 0; x < W; x += step) {
+          if (img[(y * W + x) * 4 + 3] > 140) textTargets.push({ x, y });
+        }
+      }
+
+      const NUM_PARTICLES = Math.max(textTargets.length, 650);
+      const particles = [];
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        const angle = (i / NUM_PARTICLES) * Math.PI * 2;
+        const ring = i % 3;
+        const t = textTargets[i % textTargets.length] || { x: cx, y: cy };
+        const wingSpan = Math.min(W * 0.36, 260);
+        const norm = (i / NUM_PARTICLES) * 2 - 1;
+        const px = cx + norm * wingSpan;
+        const py = cy - Math.abs(norm) * 70 - Math.sin(Math.abs(norm) * Math.PI) * 55 + ((i % 7) - 3) * 6;
+        particles.push({
+          x: cx + Math.cos(angle) * 40,
+          y: cy + Math.sin(angle) * 40,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          angle, ring,
+          phoenixX: px, phoenixY: py,
+          textX: t.x, textY: t.y,
+          size: Math.random() * 2.1 + 1.1
+        });
+      }
+
+      introStartTime = performance.now();
+      if (introAnimFrame) cancelAnimationFrame(introAnimFrame);
+
+      function frame(now) {
+        const elapsed = now - introStartTime;
+        const progress = Math.min(1, elapsed / INTRO_DURATION);
+        bar.style.width = `${(progress * 100).toFixed(1)}%`;
+        ctx.fillStyle = "rgba(5, 8, 17, 0.28)";
+        ctx.fillRect(0, 0, W, H);
+
+        if (progress < 0.30) {
+          caption.textContent = "Phase I // Atomic Core & Orbital Dynamics";
+          const radiusX = Math.min(W * 0.22, 155);
+          const radiusY = radiusX * 0.34;
+          const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
+          grad.addColorStop(0, "rgba(251, 191, 36, 0.95)");
+          grad.addColorStop(0.5, "rgba(56, 189, 248, 0.45)");
+          grad.addColorStop(1, "rgba(5, 8, 17, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          particles.forEach((p, idx) => {
+            const rot = (p.ring * Math.PI) / 3;
+            const a = p.angle + elapsed * 0.0045;
+            const ox = Math.cos(a) * radiusX;
+            const oy = Math.sin(a) * radiusY;
+            const tx = cx + ox * Math.cos(rot) - oy * Math.sin(rot);
+            const ty = cy + ox * Math.sin(rot) + oy * Math.cos(rot);
+            p.x += (tx - p.x) * 0.16;
+            p.y += (ty - p.y) * 0.16;
+            ctx.fillStyle = idx % 2 === 0 ? "#38bdf8" : "#fbbf24";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (progress < 0.56) {
+          caption.textContent = "Phase II // Phoenix Emergence";
+          const sub = (progress - 0.30) / 0.26;
+          const flap = Math.sin(elapsed * 0.014) * 26;
+          const riseY = -sub * 55;
+          particles.forEach((p, idx) => {
+            const distFromCenter = Math.abs(p.phoenixX - cx) / 220;
+            const tx = p.phoenixX;
+            const ty = p.phoenixY + riseY + flap * distFromCenter;
+            p.x += (tx - p.x) * 0.12;
+            p.y += (ty - p.y) * 0.12;
+            ctx.fillStyle = idx % 4 === 0 ? "#f97316" : idx % 2 === 0 ? "#fbbf24" : "#fde047";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size + 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (progress < 0.85) {
+          caption.textContent = "Phase III // Lethabo Manzini";
+          particles.forEach((p, idx) => {
+            p.x += (p.textX - p.x) * 0.18;
+            p.y += (p.textY - p.y) * 0.18;
+            ctx.fillStyle = idx % 5 === 0 ? "#34d399" : "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else {
+          caption.textContent = "Entering NAILit Analyser...";
+          particles.forEach(p => {
+            p.x += p.vx * 1.8;
+            p.y += p.vy * 1.8 - 1.2;
+            ctx.fillStyle = "rgba(251, 191, 36, 0.55)";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        if (progress < 1) introAnimFrame = requestAnimationFrame(frame);
+        else finishIntroToMainMenu();
+      }
+      introAnimFrame = requestAnimationFrame(frame);
+    }
+
+    function finishIntroToMainMenu() {
+      if (introAnimFrame) cancelAnimationFrame(introAnimFrame);
+      const overlay = document.getElementById("cinematicIntroOverlay");
+      const menu = document.getElementById("mainMenuOverlay");
+      overlay.classList.add("overlay-fade-out");
+      menu.classList.remove("hidden", "opacity-0", "pointer-events-none");
+      menu.classList.add("overlay-fade-in");
+      setTimeout(() => overlay.classList.add("hidden"), 750);
+    }
+
+    /* ==========================================================
+       Stage transition dust burst
+       ========================================================== */
+    function triggerCosmicDustBurst(onMidpoint) {
+      const canvas = document.getElementById("dustTransitionCanvas");
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.classList.remove("hidden");
+
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const specks = Array.from({ length: 160 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 6 - 1.5,
+        r: Math.random() * 2.8 + 1,
+        color: Math.random() > 0.4 ? "#fbbf24" : "#34d399"
+      }));
+
+      const start = performance.now();
+      let swapped = false;
+      function tick(now) {
+        const t = Math.min(1, (now - start) / 620);
+        ctx.clearRect(0, 0, W, H);
+        if (t >= 0.45 && !swapped) {
+          swapped = true;
+          if (typeof onMidpoint === "function") onMidpoint();
+        }
+        const alpha = Math.sin(t * Math.PI);
+        specks.forEach(s => {
+          s.x += s.vx; s.y += s.vy;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        if (t < 1) requestAnimationFrame(tick);
+        else canvas.classList.add("hidden");
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function updateHeaderStageIndicators() {
+      document.querySelectorAll("[data-stage-dot]").forEach(el => {
+        const n = Number(el.dataset.stageDot);
+        if (n === state.currentStage) {
+          el.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 shadow-sm";
+        } else if (n < state.currentStage) {
+          el.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200";
+        } else {
+          el.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300";
+        }
+      });
+    }
+
+    function switchStage(targetStage) {
+      const currentEl = document.getElementById(`screenStage${state.currentStage}`);
+      const nextEl = document.getElementById(`screenStage${targetStage}`);
+      if (!nextEl) return;
+      if (currentEl) currentEl.classList.add("stage-dust-exit");
+
+      triggerCosmicDustBurst(() => {
+        document.querySelectorAll(".stage-screen").forEach(sec => {
+          sec.classList.add("hidden");
+          sec.classList.remove("stage-dust-exit", "stage-dust-enter");
+        });
+        state.currentStage = targetStage;
+        updateHeaderStageIndicators();
+
+        if (targetStage === 2) {
+          document.getElementById("similarityEmptyState").classList.remove("hidden");
+          document.getElementById("similarityMatrixSection").classList.add("hidden");
+          document.getElementById("moveToStage3Btn").classList.add("hidden");
+          document.getElementById("similarityBtnWrapper").classList.add("spotlight-target");
+          document.getElementById("badgeStage2").classList.remove("hidden");
+        } else if (targetStage === 3) {
+          document.getElementById("analysisEmptyState").classList.remove("hidden");
+          document.getElementById("analysisResultsSection").classList.add("hidden");
+          document.getElementById("exitToMenuBtn").classList.add("hidden");
+          document.getElementById("analysisBtnWrapper").classList.add("spotlight-target");
+          document.getElementById("badgeStage3").classList.remove("hidden");
+        }
+
+        nextEl.classList.remove("hidden");
+        nextEl.classList.add("stage-dust-enter");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    /* ==========================================================
+       Built-in leaf generator
+       ========================================================== */
+    function generateLeafImage(type, seed) {
+      const w = 320, h = 200;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#1a1a1a";
+      ctx.fillRect(0, 0, w, h);
+
+      let s = seed;
+      const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+
+      const leafCx = w / 2, leafCy = h / 2;
+      const leafW = w * 0.85, leafH = h * 0.55;
+
+      let base = { r: 60, g: 140, b: 55 };
+      if (type === "healthy") base = { r: 60, g: 155, b: 60 };
+      else if (type === "blight") base = { r: 110, g: 140, b: 60 };
+      else if (type === "rust") base = { r: 130, g: 120, b: 55 };
+      else if (type === "gray") base = { r: 130, g: 130, b: 115 };
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(leafCx, leafCy, leafW / 2, leafH / 2, 0, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          const n = (rand() - 0.5) * 30;
+          ctx.fillStyle = rgbStr(clamp(base.r + n, 0, 255), clamp(base.g + n * 0.8, 0, 255), clamp(base.b + n * 0.5, 0, 255));
+          ctx.fillRect(x, y, 3, 3);
+        }
+      }
+
+      if (type === "healthy") {
+        for (let i = 0; i < 8; i++) {
+          const x = leafCx + (rand() - 0.5) * leafW * 0.7;
+          const y = leafCy + (rand() - 0.5) * leafH * 0.6;
+          ctx.fillStyle = "rgba(80, 180, 75, 0.5)";
+          ctx.beginPath();
+          ctx.arc(x, y, 5 + rand() * 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (type === "blight") {
+        for (let i = 0; i < 6; i++) {
+          const x = leafCx + (rand() - 0.5) * leafW * 0.6;
+          const y = leafCy + (rand() - 0.5) * leafH * 0.5;
+          const rx = 18 + rand() * 14;
+          const ry = 6 + rand() * 4;
+          const grad = ctx.createRadialGradient(x, y, 1, x, y, rx);
+          grad.addColorStop(0, "rgba(180, 130, 60, 0.95)");
+          grad.addColorStop(0.6, "rgba(150, 100, 50, 0.85)");
+          grad.addColorStop(1, "rgba(90, 60, 30, 0.3)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (type === "rust") {
+        for (let i = 0; i < 40; i++) {
+          const x = leafCx + (rand() - 0.5) * leafW * 0.7;
+          const y = leafCy + (rand() - 0.5) * leafH * 0.6;
+          ctx.fillStyle = `rgba(190, 80, 30, ${0.7 + rand() * 0.3})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 2 + rand() * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (type === "gray") {
+        for (let i = 0; i < 4; i++) {
+          const x = leafCx + (rand() - 0.5) * leafW * 0.6;
+          const y = leafCy + (rand() - 0.5) * leafH * 0.5;
+          const rx = 22 + rand() * 18;
+          const ry = 14 + rand() * 10;
+          const grad = ctx.createRadialGradient(x, y, 1, x, y, Math.max(rx, ry));
+          grad.addColorStop(0, "rgba(140, 140, 130, 0.95)");
+          grad.addColorStop(0.7, "rgba(110, 110, 100, 0.85)");
+          grad.addColorStop(1, "rgba(80, 80, 70, 0.2)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+      return canvas;
+    }
+
+    /* ==========================================================
+       Image segmentation into block graph
+       ========================================================== */
+    function buildBlockGraph(canvas) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const img = ctx.getImageData(0, 0, w, h).data;
+      const bs = Config.BLOCK_SIZE;
+      const blocksX = Math.floor(w / bs);
+      const blocksY = Math.floor(h / bs);
+      const blocks = [];
+
+      for (let by = 0; by < blocksY; by++) {
+        for (let bx = 0; bx < blocksX; bx++) {
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          for (let py = 0; py < bs; py++) {
+            for (let px = 0; px < bs; px++) {
+              const x = bx * bs + px, y = by * bs + py;
+              if (x >= w || y >= h) continue;
+              const i = (y * w + x) * 4;
+              rSum += img[i]; gSum += img[i+1]; bSum += img[i+2]; count++;
+            }
+          }
+          if (count === 0) continue;
+          const avgR = rSum / count, avgG = gSum / count, avgB = bSum / count;
+          blocks.push({
+            bx, by, avgR, avgG, avgB,
+            isBackground: isBackground(avgR, avgG, avgB),
+            disease: null, clusterId: -1, neighbors: []
+          });
+        }
+      }
+
+      const grid = new Map();
+      blocks.forEach((b, idx) => { grid.set(`${b.bx},${b.by}`, idx); });
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const j = grid.get(`${b.bx + dx},${b.by + dy}`);
+            if (j !== undefined) b.neighbors.push(j);
+          }
+        }
+      }
+
+      return { blocks, width: w, height: h };
+    }
+
+    /* ==========================================================
+       Classifier, mirrors Classifier.classify
+       ========================================================== */
+    function classifyBlock(block, season) {
+      if (block.isBackground) return null;
+      const { avgR: r, avgG: g, avgB: b } = block;
+      const s = SEASONS[season] || SEASONS.SUMMER;
+
+      if (g >= s.healthyG[0] && g <= s.healthyG[1] &&
+          r >= s.healthyR[0] && r <= s.healthyR[1] &&
+          g > r * 1.1 && g > b * 1.2) return DISEASES.HEALTHY;
+
+      if (r >= s.blightR[0] && r <= s.blightR[1] &&
+          g >= s.blightG[0] && g <= s.blightG[1] &&
+          b <= s.blightB[1] && r > g * 1.15) return DISEASES.NORTHERN_BLIGHT;
+
+      if (r >= s.rustR[0] && r <= s.rustR[1] &&
+          g >= s.rustG[0] && g <= s.rustG[1] &&
+          b <= s.rustB[1] && r > g * 1.4) return DISEASES.COMMON_RUST;
+
+      if (r >= s.grayR[0] && r <= s.grayR[1] &&
+          g >= s.grayG[0] && g <= s.grayG[1] &&
+          b >= s.grayB[0] && b <= s.grayB[1] &&
+          Math.abs(r - g) < 30 && Math.abs(g - b) < 35) return DISEASES.GRAY_LEAF_SPOT;
+
+      const dists = {
+        [DISEASES.NORTHERN_BLIGHT]: colorDistance({r, g, b}, {r: 165, g: 130, b: 55}),
+        [DISEASES.COMMON_RUST]: colorDistance({r, g, b}, {r: 185, g: 95, b: 55}),
+        [DISEASES.GRAY_LEAF_SPOT]: colorDistance({r, g, b}, {r: 135, g: 130, b: 120})
+      };
+      let best = DISEASES.HEALTHY;
+      let bestDist = colorDistance({r, g, b}, {r: 60, g: 155, b: 60});
+      for (const [d, dist] of Object.entries(dists)) {
+        if (dist < bestDist) { best = d; bestDist = dist; }
+      }
+      return best;
+    }
+
+    /* BFS cluster detection */
+    function detectClusters(blocks) {
+      const queue = [];
+      const clusters = [];
+      let clusterCounter = 0;
+      for (let start = 0; start < blocks.length; start++) {
+        const b = blocks[start];
+        if (b.clusterId !== -1 || b.isBackground) continue;
+        if (b.disease === DISEASES.HEALTHY) continue;
+        b.clusterId = clusterCounter;
+        queue.length = 0;
+        queue.push(start);
+        const members = [];
+        while (queue.length > 0) {
+          const idx = queue.shift();
+          members.push(idx);
+          const cur = blocks[idx];
+          for (const nIdx of cur.neighbors) {
+            const nb = blocks[nIdx];
+            if (nb.clusterId === -1 && !nb.isBackground &&
+                nb.disease && nb.disease !== DISEASES.HEALTHY) {
+              nb.clusterId = clusterCounter;
+              queue.push(nIdx);
+            }
+          }
+        }
+        clusters.push({ id: clusterCounter, size: members.length });
+        clusterCounter++;
+      }
+      return clusters;
+    }
+
+    /* Full analysis */
+    function analyseLeaf(canvas, filename, season) {
+      const graph = buildBlockGraph(canvas);
+      const blocks = graph.blocks;
+      let leafBlocks = 0;
+      blocks.forEach(b => {
+        if (b.isBackground) return;
+        leafBlocks++;
+        b.disease = classifyBlock(b, season);
+      });
+      const diseasedBlocks = blocks.filter(b =>
+        !b.isBackground && b.disease && b.disease !== DISEASES.HEALTHY
+      ).length;
+      const contaminationPercent = leafBlocks > 0 ? round((diseasedBlocks / leafBlocks) * 100, 1) : 0;
+
+      const diseaseStats = {};
+      for (const name of Object.values(DISEASES)) {
+        const matched = blocks.filter(b => !b.isBackground && b.disease === name);
+        if (matched.length === 0) continue;
+        const rs = matched.map(b => b.avgR);
+        const gs = matched.map(b => b.avgG);
+        const bs = matched.map(b => b.avgB);
+        const meanR = mean(rs), meanG = mean(gs), meanB = mean(bs);
+        const sdR = stddev(rs, meanR), sdG = stddev(gs, meanG), sdB = stddev(bs, meanB);
+        const n = matched.length;
+        const margin = (sd) => 1.96 * sd / Math.sqrt(Math.max(1, n));
+        diseaseStats[name] = {
+          count: n,
+          meanR: round(meanR), meanG: round(meanG), meanB: round(meanB),
+          ciR: round(margin(sdR)), ciG: round(margin(sdG)), ciB: round(margin(sdB))
+        };
+      }
+
+      let dominant = DISEASES.HEALTHY;
+      let maxCount = 0;
+      for (const [name, stats] of Object.entries(diseaseStats)) {
+        if (name === DISEASES.HEALTHY) continue;
+        if (stats.count > maxCount) { maxCount = stats.count; dominant = name; }
+      }
+      const finalClass = contaminationPercent <= 5 ? DISEASES.HEALTHY : dominant;
+
+      let severity = "Low";
+      if (contaminationPercent > 40) severity = "Critical";
+      else if (contaminationPercent > 20) severity = "High";
+      else if (contaminationPercent > 10) severity = "Moderate";
+
+      return {
+        id: state.nextId++,
+        filename,
+        canvas,
+        graph,
+        leafBlocks,
+        diseasedBlocks,
+        contaminationPercent,
+        diseaseStats,
+        dominantDisease: finalClass,
+        severity,
+        clusters: detectClusters(blocks),
+        recommendations: getRecommendations(finalClass, severity)
+      };
+    }
+
+    function getRecommendations(disease, severity) {
+      const recs = [];
+      if (disease === DISEASES.HEALTHY) {
+        recs.push("Leaf looks healthy. Continue normal monitoring.");
+        recs.push("Keep checking weekly for early signs of disease.");
+        return recs;
+      }
+      if (disease === DISEASES.NORTHERN_BLIGHT) {
+        recs.push("Northern Leaf Blight detected. Apply a registered fungicide if infection is spreading.");
+        recs.push("Remove and destroy severely infected leaves to reduce spore load.");
+        recs.push("Rotate crops next season to break the disease cycle.");
+      } else if (disease === DISEASES.COMMON_RUST) {
+        recs.push("Common Rust detected. Apply a triazole-based fungicide early.");
+        recs.push("Plant rust-resistant maize varieties next season.");
+        recs.push("Avoid overhead irrigation which spreads rust spores.");
+      } else if (disease === DISEASES.GRAY_LEAF_SPOT) {
+        recs.push("Gray Leaf Spot detected. Improve airflow by spacing plants correctly.");
+        recs.push("Apply a strobilurin fungicide if lesions are spreading.");
+        recs.push("Remove crop residue after harvest to reduce overwintering spores.");
+      }
+      if (severity === "Critical") {
+        recs.push("Urgent: consider consulting an agricultural extension officer.");
+      }
+      return recs;
+    }
+
+    /* Similarity */
+    function compareGraphs(gA, gB) {
+      const blocksA = gA.blocks.filter(b => !b.isBackground);
+      const blocksB = gB.blocks.filter(b => !b.isBackground);
+      if (blocksA.length === 0 || blocksB.length === 0) return 0;
+      const stepA = Math.max(1, Math.floor(blocksA.length / 100));
+      const stepB = Math.max(1, Math.floor(blocksB.length / 100));
+      const sampleA = blocksA.filter((_, i) => i % stepA === 0);
+      const sampleB = blocksB.filter((_, i) => i % stepB === 0);
+      let totalDist = 0, count = 0;
+      for (const a of sampleA) {
+        let minDist = Infinity;
+        for (const b of sampleB) {
+          const d = colorDistance({r: a.avgR, g: a.avgG, b: a.avgB}, {r: b.avgR, g: b.avgG, b: b.avgB});
+          if (d < minDist) minDist = d;
+        }
+        totalDist += minDist;
+        count++;
+      }
+      const avgDist = totalDist / count;
+      return round(clamp(100 - (avgDist / 441) * 100, 0, 100), 1);
+    }
+
+    /* ==========================================================
+       Rendering
+       ========================================================== */
+    function renderThumbStrip() {
+      const wrapper = document.getElementById("leafThumbStripWrapper");
+      const strip = document.getElementById("leafThumbStrip");
+      const count = document.getElementById("leafCountTag");
+      if (state.leaves.length === 0) {
+        wrapper.classList.add("hidden");
+        return;
+      }
+      wrapper.classList.remove("hidden");
+      count.textContent = `${state.leaves.length} leaf${state.leaves.length === 1 ? "" : "s"}`;
+      strip.innerHTML = state.leaves.map(leaf => `
+        <div class="shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-2" style="width: 160px;">
+          <canvas data-thumb-id="${leaf.id}" width="320" height="200" style="width:100%; height:100px; border-radius:6px; display:block; margin-bottom:6px;"></canvas>
+          <div class="text-[10px] font-bold text-center text-slate-600 truncate">${leaf.filename}</div>
+        </div>
+      `).join("");
+      state.leaves.forEach(leaf => {
+        const target = strip.querySelector(`canvas[data-thumb-id="${leaf.id}"]`);
+        if (!target) return;
+        target.getContext("2d").drawImage(leaf.canvas, 0, 0, target.width, target.height);
+      });
+    }
+
+    function diseaseBadgeClass(d) {
+      if (d === DISEASES.HEALTHY) return "bg-emerald-100 text-emerald-800 border-emerald-200";
+      if (d === DISEASES.NORTHERN_BLIGHT) return "bg-amber-100 text-amber-800 border-amber-200";
+      if (d === DISEASES.COMMON_RUST) return "bg-rose-100 text-rose-800 border-rose-200";
+      return "bg-slate-200 text-slate-800 border-slate-300";
+    }
+    function severityBadgeClass(s) {
+      const map = { "Low": "bg-emerald-100 text-emerald-800 border-emerald-200",
+                    "Moderate": "bg-amber-100 text-amber-800 border-amber-200",
+                    "High": "bg-rose-100 text-rose-800 border-rose-200",
+                    "Critical": "bg-rose-100 text-rose-900 border-rose-200" };
+      return map[s] || "bg-slate-100 text-slate-700 border-slate-200";
+    }
+
+    function renderStage1Results() {
+      const section = document.getElementById("stage1ResultsSection");
+      const grid = document.getElementById("stage1ResultsGrid");
+      if (!state.classificationRun) return;
+      section.classList.remove("hidden");
+
+      grid.innerHTML = state.leaves.map(leaf => {
+        const d = leaf.result;
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+            <canvas data-card-id="${leaf.id}" width="320" height="200" style="width:100%; height:130px; border-radius:8px; display:block; background:#1a1a1a;"></canvas>
+            <div class="text-xs font-bold text-slate-900 truncate">${leaf.filename}</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${diseaseBadgeClass(d.dominantDisease)}">${d.dominantDisease}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${severityBadgeClass(d.severity)}">${d.severity}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <div class="bg-slate-50 rounded p-1.5"><div class="text-slate-500 font-semibold">Contamination</div><div class="font-mono font-bold text-slate-900">${d.contaminationPercent}%</div></div>
+              <div class="bg-slate-50 rounded p-1.5"><div class="text-slate-500 font-semibold">Clusters</div><div class="font-mono font-bold text-slate-900">${d.clusters.length}</div></div>
+              <div class="bg-slate-50 rounded p-1.5"><div class="text-slate-500 font-semibold">Leaf Blocks</div><div class="font-mono font-bold text-slate-900">${d.leafBlocks}</div></div>
+              <div class="bg-slate-50 rounded p-1.5"><div class="text-slate-500 font-semibold">Diseased</div><div class="font-mono font-bold text-slate-900">${d.diseasedBlocks}</div></div>
+            </div>
+            <div class="text-[11px] bg-emerald-50 border border-emerald-200 rounded p-2 space-y-1">
+              ${d.recommendations.map(r => `<p class="text-slate-700 leading-snug">${r}</p>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      state.leaves.forEach(leaf => {
+        const target = grid.querySelector(`canvas[data-card-id="${leaf.id}"]`);
+        if (!target) return;
+        target.getContext("2d").drawImage(leaf.canvas, 0, 0, target.width, target.height);
+      });
+    }
+
+    function renderSimilarityMatrix() {
+      if (state.leaves.length < 2) {
+        document.getElementById("similarityTable").innerHTML = "";
+        document.getElementById("similarityMatrixSection").classList.add("hidden");
+        return;
+      }
+      const n = state.leaves.length;
+      const matrix = [];
+      for (let i = 0; i < n; i++) {
+        matrix[i] = [];
+        for (let j = 0; j < n; j++) {
+          if (i === j) matrix[i][j] = 100;
+          else if (j < i) matrix[i][j] = matrix[j][i];
+          else matrix[i][j] = compareGraphs(state.leaves[i].result.graph, state.leaves[j].result.graph);
+        }
+      }
+      const simColor = (v) => {
+        if (v >= 100) return "#2d7a2d";
+        if (v >= 80) return "#8a8a1e";
+        if (v >= 60) return "#2d4d8a";
+        return "#8a5a2d";
+      };
+      const table = document.getElementById("similarityTable");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th class="py-2 px-2 text-left text-xs font-bold text-slate-700">Leaf</th>
+            ${state.leaves.map(l => `<th class="py-2 px-2 text-center text-[10px] font-bold text-slate-700">${l.filename.split(".")[0]}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${state.leaves.map((leaf, i) => `
+            <tr>
+              <td class="py-2 px-2 text-xs font-bold text-slate-900">${leaf.filename.split(".")[0]}</td>
+              ${matrix[i].map(v => `<td class="py-2 px-2 text-center text-[11px] font-bold" style="background:${simColor(v)};color:#fff;border:1px solid #fff;border-radius:4px;">${v}%</td>`).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+      document.getElementById("similarityMatrixSection").classList.remove("hidden");
+      document.getElementById("similarityEmptyState").classList.add("hidden");
+    }
+
+    function renderAnalysis() {
+      const section = document.getElementById("analysisResultsSection");
+      const grid = document.getElementById("analysisResultsGrid");
+      if (!state.analysisRun) return;
+      section.classList.remove("hidden");
+      document.getElementById("analysisEmptyState").classList.add("hidden");
+
+      grid.innerHTML = state.leaves.map(leaf => {
+        const d = leaf.result;
+        const statsRows = Object.entries(d.diseaseStats).map(([name, s]) => `
+          <tr>
+            <td class="py-1.5 px-2 font-semibold text-slate-900">${name}</td>
+            <td class="py-1.5 px-2 font-mono text-slate-700">${s.count}</td>
+            <td class="py-1.5 px-2 font-mono text-slate-700">${s.meanR} &plusmn; ${s.ciR}</td>
+            <td class="py-1.5 px-2 font-mono text-slate-700">${s.meanG} &plusmn; ${s.ciG}</td>
+            <td class="py-1.5 px-2 font-mono text-slate-700">${s.meanB} &plusmn; ${s.ciB}</td>
+          </tr>
+        `).join("");
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-bold text-slate-900 truncate">${leaf.filename}</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${diseaseBadgeClass(d.dominantDisease)}">${d.dominantDisease}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-slate-50 rounded p-2"><div class="text-slate-500 font-semibold text-[10px]">Contamination</div><div class="font-mono font-bold text-slate-900">${d.contaminationPercent}%</div></div>
+              <div class="bg-slate-50 rounded p-2"><div class="text-slate-500 font-semibold text-[10px]">Severity</div><div class="font-bold text-slate-900">${d.severity}</div></div>
+              <div class="bg-slate-50 rounded p-2"><div class="text-slate-500 font-semibold text-[10px]">BFS Clusters</div><div class="font-mono font-bold text-slate-900">${d.clusters.length}</div></div>
+              <div class="bg-slate-50 rounded p-2"><div class="text-slate-500 font-semibold text-[10px]">Diseased Blocks</div><div class="font-mono font-bold text-slate-900">${d.diseasedBlocks}</div></div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200">
+                    <th class="py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">Disease</th>
+                    <th class="py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">Blocks</th>
+                    <th class="py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">R (95% CI)</th>
+                    <th class="py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">G (95% CI)</th>
+                    <th class="py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">B (95% CI)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">${statsRows || '<tr><td colspan="5" class="py-2 px-2 text-slate-500 text-center">No data</td></tr>'}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================
+       Actions
+       ========================================================== */
+    function loadBuiltInLeaves() {
+      state.leaves = [];
+      state.nextId = 1;
+      state.classificationRun = false;
+      state.similarityRun = false;
+      state.analysisRun = false;
+      const specs = [
+        { type: "healthy", seed: 42, name: "healthy_leaf.png" },
+        { type: "blight", seed: 17, name: "northern_blight.png" },
+        { type: "rust", seed: 99, name: "common_rust.png" },
+        { type: "gray", seed: 23, name: "gray_leaf_spot.png" }
+      ];
+      specs.forEach(s => {
+        const canvas = generateLeafImage(s.type, s.seed);
+        state.leaves.push({ id: state.nextId++, canvas, filename: s.name, result: null });
+      });
+      renderThumbStrip();
+      document.getElementById("stage1StatusBanner").classList.remove("hidden");
+      document.getElementById("loadLeavesBtnWrapper").classList.remove("spotlight-target");
+      document.getElementById("badgeStage1a").classList.add("hidden");
+      document.getElementById("runClassifyBtnWrapper").classList.remove("hidden");
+      document.getElementById("runClassifyBtnWrapper").classList.add("spotlight-target");
+      document.getElementById("stage1ResultsSection").classList.add("hidden");
+      document.getElementById("moveToStage2Btn").classList.add("hidden");
+    }
+
+    function handleFileUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (files.length === 0) return;
+      let loaded = 0;
+      files.forEach(file => {
+        const img = new Image();
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 320;
+            canvas.height = 200;
+            const ctx = canvas.getContext("2d");
+            const scale = Math.min(320 / img.width, 200 / img.height);
+            const dw = img.width * scale, dh = img.height * scale;
+            const dx = (320 - dw) / 2, dy = (200 - dh) / 2;
+            ctx.fillStyle = "#1a1a1a";
+            ctx.fillRect(0, 0, 320, 200);
+            ctx.drawImage(img, dx, dy, dw, dh);
+            state.leaves.push({ id: state.nextId++, canvas, filename: file.name, result: null });
+            loaded++;
+            if (loaded === files.length) {
+              renderThumbStrip();
+              document.getElementById("stage1StatusBanner").classList.remove("hidden");
+              document.getElementById("loadLeavesBtnWrapper").classList.remove("spotlight-target");
+              document.getElementById("badgeStage1a").classList.add("hidden");
+              document.getElementById("runClassifyBtnWrapper").classList.remove("hidden");
+              document.getElementById("runClassifyBtnWrapper").classList.add("spotlight-target");
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      ev.target.value = "";
+    }
+
+    function runClassification() {
+      if (state.leaves.length === 0) return;
+      state.leaves.forEach(leaf => {
+        leaf.result = analyseLeaf(leaf.canvas, leaf.filename, state.season);
+      });
+      state.classificationRun = true;
+      renderStage1Results();
+      document.getElementById("runClassifyBtnWrapper").classList.remove("spotlight-target");
+      document.getElementById("badgeStage1b").classList.add("hidden");
+      document.getElementById("moveToStage2Btn").classList.remove("hidden");
+    }
+
+    function runSimilarity() {
+      if (state.leaves.length < 2) return;
+      state.leaves.forEach(leaf => {
+        if (!leaf.result) leaf.result = analyseLeaf(leaf.canvas, leaf.filename, state.season);
+      });
+      state.similarityRun = true;
+      renderSimilarityMatrix();
+      document.getElementById("similarityBtnWrapper").classList.remove("spotlight-target");
+      document.getElementById("badgeStage2").classList.add("hidden");
+      document.getElementById("moveToStage3Btn").classList.remove("hidden");
+    }
+
+    function runAnalysis() {
+      if (state.leaves.length === 0) return;
+      state.leaves.forEach(leaf => {
+        if (!leaf.result) leaf.result = analyseLeaf(leaf.canvas, leaf.filename, state.season);
+      });
+      state.analysisRun = true;
+      renderAnalysis();
+      document.getElementById("analysisBtnWrapper").classList.remove("spotlight-target");
+      document.getElementById("badgeStage3").classList.add("hidden");
+      document.getElementById("exitToMenuBtn").classList.remove("hidden");
+    }
+
+    function restartAnalyser() {
+      state.leaves = [];
+      state.nextId = 1;
+      state.classificationRun = false;
+      state.similarityRun = false;
+      state.analysisRun = false;
+      state.currentStage = 1;
+      document.getElementById("leafThumbStripWrapper").classList.add("hidden");
+      document.getElementById("stage1StatusBanner").classList.add("hidden");
+      document.getElementById("runClassifyBtnWrapper").classList.add("hidden");
+      document.getElementById("stage1ResultsSection").classList.add("hidden");
+      document.getElementById("moveToStage2Btn").classList.add("hidden");
+      document.getElementById("loadLeavesBtnWrapper").classList.add("spotlight-target");
+      document.getElementById("badgeStage1a").classList.remove("hidden");
+      document.getElementById("badgeStage1b").classList.remove("hidden");
+      updateHeaderStageIndicators();
+      document.querySelectorAll(".stage-screen").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById("screenStage1").classList.remove("hidden");
+    }
+
+    function enterAnalyserFromMenu() {
+      const menu = document.getElementById("mainMenuOverlay");
+      const app = document.getElementById("analyserAppWrapper");
+      menu.classList.remove("overlay-fade-in");
+      menu.classList.add("opacity-0", "pointer-events-none", "hidden");
+      app.classList.remove("hidden");
+      document.querySelectorAll(".stage-screen").forEach(s => s.classList.add("hidden"));
+      state.currentStage = 1;
+      updateHeaderStageIndicators();
+      document.getElementById("screenStage1").classList.remove("hidden");
+      document.getElementById("screenStage1").classList.add("stage-dust-enter");
+      triggerCosmicDustBurst();
+    }
+
+    function exitToMenu() {
+      const app = document.getElementById("analyserAppWrapper");
+      const menu = document.getElementById("mainMenuOverlay");
+      triggerCosmicDustBurst(() => {
+        app.classList.add("hidden");
+        menu.classList.remove("hidden", "opacity-0", "pointer-events-none");
+        menu.classList.add("overlay-fade-in");
+      });
+    }
+
+    /* ==========================================================
+       Event wiring
+       ========================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      startCinematicIntro();
+      document.getElementById("skipIntroBtn").addEventListener("click", finishIntroToMainMenu);
+      document.getElementById("replayIntroBtn").addEventListener("click", startCinematicIntro);
+      document.getElementById("enterSimulationBtn").addEventListener("click", enterAnalyserFromMenu);
+
+      document.getElementById("globalBackBtn").addEventListener("click", () => {
+        if (state.currentStage > 1) switchStage(state.currentStage - 1);
+        else exitToMenu();
+      });
+      document.getElementById("globalRestartBtn").addEventListener("click", restartAnalyser);
+      document.getElementById("globalExitBtn").addEventListener("click", exitToMenu);
+
+      document.getElementById("loadLeavesBtn").addEventListener("click", loadBuiltInLeaves);
+      document.getElementById("uploadLeavesBtn").addEventListener("click", () => document.getElementById("fileInput").click());
+      document.getElementById("fileInput").addEventListener("change", handleFileUpload);
+      document.getElementById("runClassifyBtn").addEventListener("click", runClassification);
+      document.getElementById("moveToStage2Btn").addEventListener("click", () => switchStage(2));
+
+      document.getElementById("seasonSelect").addEventListener("change", (e) => {
+        state.season = e.target.value;
+        if (state.classificationRun) {
+          state.leaves.forEach(leaf => {
+            leaf.result = analyseLeaf(leaf.canvas, leaf.filename, state.season);
+          });
+          renderStage1Results();
+          if (state.similarityRun) renderSimilarityMatrix();
+          if (state.analysisRun) renderAnalysis();
+        }
+      });
+
+      document.getElementById("runSimilarityBtn").addEventListener("click", runSimilarity);
+      document.getElementById("moveToStage3Btn").addEventListener("click", () => switchStage(3));
+
+      document.getElementById("runAnalysisBtn").addEventListener("click", runAnalysis);
+      document.getElementById("exitToMenuBtn").addEventListener("click", exitToMenu);
+    });
+  </script>
+</body>
+</html>
