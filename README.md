@@ -1,321 +1,152 @@
-# ⚡ NAILit — Maize Leaf Disease Analyser
+#NAILit - Maize Leaf Disease Analyser
 
-> **v2.0 | Graph-Based Disease Detection System**  
-> A JavaFX desktop application for maize leaf disease classification, similarity analysis, and leaf health reporting.
+A JavaFX desktop application that helps farmers and agricultural researchers detect disease in maize leaves. Built as a data structures and algorithms project.
 
----
+#About the Project
 
-## 📋 Table of Contents
+Maize is one of South Africa's staple foods. Millions of people depend on it every day, and small-scale farmers grow most of it. When a maize leaf gets sick, the farmer usually does not find out until it is too late. By the time the discolouration is obvious, the disease has already spread through the field. The harvest is smaller. The price goes up. The people who can least afford it feel it first.
 
-- [Overview](#overview)
-- [Features](#features)
-- [System Architecture](#system-architecture)
-- [Disease Classification](#disease-classification)
-- [Tabs & Panels](#tabs--panels)
-- [How It Works](#how-it-works)
-- [Project Structure](#project-structure)
-- [Requirements](#requirements)
-- [Running the Application](#running-the-application)
-- [Team](#team)
+Big commercial farms have agronomists, lab equipment, and satellite imagery. Small farmers have a phone and a pair of eyes. That gap is where this project sits.
 
----
+NAILit gives a farmer or a researcher a practical tool. Upload a photo of a maize leaf. The app segments the image into a graph, runs BFS to find clusters of discoloured pixels, and classifies the leaf as Healthy, Northern Leaf Blight, Common Rust, or Gray Leaf Spot. It shows the contamination percentage, per-disease confidence intervals on the RGB channels, a pairwise similarity matrix between all uploaded images, and treatment recommendations.
 
-## Overview
+It runs offline. No internet, no cloud, no subscription. A farmer with a laptop and a USB cable can use it in the field.
 
-**NAILit** is a desktop tool built for agricultural researchers and farmers to detect and analyse diseases in maize (*Zea mays*) leaf images. It uses graph-based image segmentation, BFS cluster analysis, and seasonal colour-aware classification to deliver:
+#What it actually measures
 
-- Automated disease classification per uploaded image
-- Per-disease confidence intervals on RGB colour channels
-- Pairwise image similarity scoring
-- Season-aware detection across Summer, Autumn, Spring, and Winter
+The app does not guess. It measures.
 
----
+For each leaf image, it reports:
 
-## Features
+- Contamination percentage (how much of the leaf is discoloured)
+- Dominant disease class (which disease signature is strongest)
+- Severity label (Low, Moderate, High, Critical)
+- Mean RGB values per disease class across the leaf blocks
+- 95% confidence intervals per disease class, computed on R, G, and B separately
+- BFS cluster count (how many separate diseased patches exist)
 
-| Feature | Description |
-|---|---|
-| 🔬 **Disease Classification** | Classifies images as Healthy, Northern Leaf Blight, Common Rust, or Gray Leaf Spot |
-| 📊 **Similarity Matrix** | Pairwise vertex-to-vertex comparison across all uploaded images |
-| 📈 **Leaf Analyser** | BFS cluster analysis with 95% confidence intervals per disease class |
-| 🌱 **Season-Aware Detection** | Adjustable seasonal mode (Summer / Autumn / Spring / Winter) |
-| 🖼️ **Image Preview Strip** | Scrollable thumbnail bar with per-image status labels |
-| ⚡ **Multithreaded Analysis** | Image loading and similarity computation run off the UI thread |
+The confidence interval is mean +/- 1.96 * sigma / sqrt(n), computed only on non-background blocks. That is the standard formula for a 95% CI on a sample mean. The app does not hide the math.
 
----
+#Why it's built this way
 
-## System Architecture
+The core requirement for the project was to use graphs and custom data structures rather than libraries. So everything underneath the UI is hand-written:
 
-```
-Main.java  (UI Package — entry point)
- │
- ├── UI Package
- │   ├── ClassifyPanel       — Disease Classification tab
- │   ├── SimilarityPanel     — Similarity Matrix tab
- │   ├── AnalyserPanel       — Analyser tab (CI table + recommendations)
- │   ├── UIHelper            — Shared static UI utilities
- │   └── TutorialHelper      — Anime-style interactive tutorial
- │
- ├── Graphs Package
- │   ├── ImageLoader         — File → PixelNode[][] → AdjacencyMapGraph
- │   ├── ImageSegmenter      — Pixel grid → 4×4 block region graph
- │   ├── AdjacencyMapGraph   — Core graph ADT (implements IGraph)
- │   ├── Vertex / Edge       — Graph node and connection primitives
- │   ├── RegionData          — Per-block RGB + centroid data
- │   ├── PixelNode           — Per-pixel RGB + coordinate data
- │   ├── GraphAnalyzer       — BFS traversal + cluster detection
- │   ├── Classifier          — RGB colour rules + seasonal awareness
- │   ├── DiseaseClassifier   — Contamination % + dominant disease
- │   ├── LeafAnalyser        — Full analysis report with 95% CI
- │   ├── SimilarityDetector  — Pairwise graph vertex comparison
- │   ├── Recommendations     — Treatment advice per disease
- │   └── Config              — Global thresholds and constants
- │
- ├── DataTypes Package       (used internally by Graphs)
- │   ├── MyArrayList         — Dynamic array
- │   ├── MyHashMap           — Hash table (separate chaining)
- │   ├── MyQueue             — Circular array queue (used by BFS)
- │   ├── MyList              — List ADT interface
- │   └── MyMap               — Map ADT interface
- │
+- The graph ADT (AdjacencyMapGraph, Vertex, Edge) is implemented from scratch
+- The BFS queue is a circular array queue, not java.util.Queue
+- The list and map used internally are MyArrayList and MyHashMap, not java.util.ArrayList or HashMap
+- Image segmentation, clustering, classification, and similarity detection all work on top of those
 
-```
+If you are reading this and wondering why the code does not just use the standard collections, that is the reason. It was a constraint of the assignment.
 
-### Graph Model
+#Disease classes
 
-Images are segmented into **4×4 pixel blocks** (regions). Each block becomes a vertex in an `AdjacencyMapGraph<RegionData, Double>`, where edge weights represent colour distance between adjacent blocks. Background regions are excluded from all disease statistics.
+Healthy - contamination <= 5%
+Northern Leaf Blight
+Common Rust
+Gray Leaf Spot
 
----
+The 5% threshold is there so noise does not trigger a false positive. The raw contamination percentage is still shown, so you can see the actual measured value even when the leaf is classified as healthy.
 
-## Disease Classification
+Season mode (Summer, Autumn, Spring, Winter) adjusts the classifier's RGB reference ranges. It is set from the toolbar and applies to every classification after it is changed. The season affects what "green" looks like, which matters because a leaf in winter does not have the same green as a leaf in summer.
 
-### Supported Diseases
+#How the pipeline works
 
-| Code | Display Name | Colour |
-|---|---|---|
-| `HEALTHY` | Healthy | Green |
-| `NORTHERN_BLIGHT` | Northern Leaf Blight | — |
-| `COMMON_RUST` | Common Rust | — |
-| `GRAY_LEAF_SPOT` | Gray Leaf Spot | — |
+image file
+  -> ImageLoader.load(file)
+     reads BufferedImage, builds PixelNode[][]
+  -> ImageSegmenter.buildGraph(pixels)
+     groups pixels into 4x4 blocks, each block is a RegionData vertex
+     edges connect adjacent blocks with weight = RGB colour distance
+  -> AdjacencyMapGraph<RegionData, Double>
+  -> LeafAnalyser
+     BFS on the block graph
+     separates background blocks from leaf blocks
+     classifies each block via DiseaseClassifier
+     computes per-disease RGB means and 95% confidence intervals
+  -> AnalysisReport
+     contamination %, dominant disease, severity label,
+     per-disease block counts, mean RGB, CI margins, recommendations
 
-### Healthy Threshold
+#Similarity matrix
 
-Images where contamination is **≤ 5%** are classified as **Healthy**, regardless of what disease colour signatures are detected. This prevents noise-level infections from triggering a false positive. The raw contamination percentage is always displayed so users can see the actual measured value.
+For each pair of uploaded images, the app runs SimilarityDetector.compare(graphA, graphB) which averages vertex-to-vertex RGB distances and converts the result to a similarity percentage. Diagonal cells are 100% (an image compared to itself). The matrix is symmetric.
 
-### Season Modes
+Cells are colour-coded: green for 100%, yellow above 80%, blue above 60%, and orange below that. Similarity computation runs off the UI thread so the window does not freeze on large uploads.
 
-The classifier supports four seasonal modes that adjust colour reference ranges:
+#Classes
 
-| Mode | Constant |
-|---|---|
-| Summer (Green) | `SEASON_SUMMER` |
-| Autumn (Yellow-Green) | `SEASON_AUTUMN` |
-| Spring (Light Green) | `SEASON_SPRING` |
-| Winter (Dormant) | `SEASON_WINTER` |
+The project has 26 classes across 3 packages.
 
-Season is set via the toolbar combo box and takes effect immediately for subsequent classifications.
+Graphs package (15 classes)
 
----
+AdjacencyMapGraph.java - directed graph with adjacency maps. insertVertex, insertEdge, removeVertex, getEdge, opposite.
+IGraph.java - graph ADT interface. numVertices, vertices, insertVertex, removeEdge.
+Vertex.java - graph vertex with incoming and outgoing edge maps. getElement, setElement.
+Edge.java - directed edge between vertices. getElement, getEndpoints.
+RegionData.java - data stored per vertex, avg RGB plus centroid. getAvgR, getAvgG, getAvgB.
+PixelNode.java - single pixel representation. getR, getG, getB, getX, getY.
+ImageSegmenter.java - converts pixel grid to 4x4 block graph. buildGraph, createSegmentedImage.
+ImageLoader.java - reads image file to PixelNode[][] to AdjacencyMapGraph. load.
+GraphAnalyzer.java - BFS traversal and cluster detection. BFS, detectClusters.
+Classifier.java - RGB colour classification with seasonal awareness. classify, classifyRGB, setSeason, isBackground.
+DiseaseClassifier.java - whole leaf contamination and dominant disease. contaminationPercent, dominantDisease, severityLabel.
+LeafAnalyser.java - full leaf analysis with 95% CI. buildReport, contaminationPercent, dominantDisease.
+SimilarityDetector.java - compares two leaf graphs. compare, colorDistance, isSimilar, globalMeanRGB.
+Recommendations.java - treatment advice per disease and severity. recommend.
+Config.java - global constants. BG_THRESHOLD_DARK, CLUSTER_THRESHOLD, BLOCK_SIZE, KNN_K.
 
-## Tabs & Panels
+DataTypes package (5 classes)
 
-### 🔬 Classification Tab (`ClassifyPanel`)
+MyList.java - list ADT interface. add, get, size, contains, isEmpty.
+MyMap.java - map ADT interface. put, get, containsKey, remove, size.
+MyArrayList.java - dynamic array, grows when full. add, get, remove, size, iterator.
+MyHashMap.java - hash table with separate chaining. put, get, containsKey, remove, keys.
+MyQueue.java - circular array queue used by BFS. enqueue, dequeue, isEmpty, size.
 
-Displays one card per image showing:
-- Disease classification and contamination percentage
-- Severity label (e.g., Low / Moderate / High / Critical)
-- Colour signatures detected per disease class (average RGB + block count)
-- Treatment recommendations
+UI package (6 classes)
 
-### 📊 Similarity Matrix Tab (`SimilarityPanel`)
+Main.java - application entry point, toolbar, tabs, event wiring. start, handleUpload, runClassify, runSimilarity, runAnalyse, clearAll.
+ClassifyPanel.java - disease classification results tab. build, clear.
+SimilarityPanel.java - pairwise similarity matrix tab. build, clear.
+AnalyserPanel.java - detailed analysis with CI table. build, clear.
+UIHelper.java - shared static helpers. gridCell, simColour, shorten, severityHex.
+TutorialHelper.java - interactive tutorial. showTutorial, createMascot, animateTypewriter.
 
-Renders an **N × N grid** comparing every uploaded image against every other image:
-- Diagonal cells = 100% (same image)
-- Colour coding:
-  - 🟢 **Green** — 100% (self)
-  - 🟡 **Yellow** — ≥ 80%
-  - 🔵 **Blue** — ≥ 60%
-  - 🟠 **Violet/Orange** — < 60%
+#Packages summary
 
-Similarity computation runs on a background thread to keep the UI responsive.
+Graphs/        15 classes, core detection logic and graph structures
+DataTypes/     5 classes, custom list, map, and queue (no java.util.Collections)
+UI/            6 classes, JavaFX panels and the main window
 
-### 📈 Disease Analyser Tab (`AnalyserPanel`)
+The Graphs package is the bulk of the project. It has the graph ADT, image loader and segmenter, BFS analyzer, classifier, similarity detector, and the report builder. The UI package just renders what Graphs produces.
 
-Per-image analysis table including:
-- Total leaf blocks, diseased blocks, overall mean RGB
-- BFS cluster count
-- **95% Confidence Intervals** per disease class:
-  ```
-  CI = mean ± 1.96 · σ / √n
-  ```
-  Computed independently on R, G, and B channels, using only non-background leaf blocks.
-- Treatment recommendations
+#Building and running
 
----
+You need Java 11 or higher and JavaFX 11 or higher.
 
-## How It Works
-
-### Image Processing Pipeline
-
-```
-Image File
-   ↓
-ImageLoader.load(file)
-   — reads BufferedImage
-   — builds PixelNode[h][w] with RGB + coordinates
-   — calls ImageSegmenter.buildGraph(pixels)
-   ↓
-AdjacencyMapGraph<RegionData, Double>
-   ↓
-LeafAnalyser(graph, clusterThreshold)
-   — BFS on 4×4 block graph
-   — separates background from leaf blocks
-   — classifies each block via DiseaseClassifier
-   — computes per-disease RGB means + CI margins
-   ↓
-AnalysisReport
-   — contaminationPercent
-   — dominantDisease
-   — severityLabel
-   — blocksByDisease[]
-   — meanRGBByDisease[][]
-   — ciMarginByDisease[][]
-   — recommendations[]
-```
-
-### Similarity Detection
-
-```
-For each pair (i, j):
-  SimilarityDetector.compare(graphi, graphj)
-  — vertex-to-vertex RGB distance averaging
-  — converts average distance → similarity %
-  
-Result: double[n][n] matrix (symmetric, diagonal = 100%)
-```
-
----
-
-## Project Structure
-
-The project contains **26 classes** across **3 packages**, plus a Climate module.
-
-```
-src/
-│
-├── 📦 Graphs/                          (15 classes — core disease detection)
-│   ├── AdjacencyMapGraph.java          — Directed graph with adjacency maps (insertVertex, insertEdge, removeVertex, getEdge, opposite)
-│   ├── IGraph.java                     — Graph ADT interface (numVertices, vertices, insertVertex, removeEdge)
-│   ├── Vertex.java                     — Graph vertex with incoming/outgoing edge maps (getElement, setElement)
-│   ├── Edge.java                       — Directed edge between vertices (getElement, getEndpoints)
-│   ├── RegionData.java                 — Data stored per vertex: avg RGB + centroid (getAvgR, getAvgG, getAvgB)
-│   ├── PixelNode.java                  — Single pixel representation (getR, getG, getB, getX, getY)
-│   ├── ImageSegmenter.java             — Converts pixel grid → 4×4 block graph (buildGraph, createSegmentedImage)
-│   ├── ImageLoader.java                — Reads image file → PixelNode[][] → AdjacencyMapGraph (load)
-│   ├── GraphAnalyzer.java              — BFS traversal and cluster detection (BFS, detectClusters)
-│   ├── Classifier.java                 — RGB colour-based classification with seasonal awareness (classify, classifyRGB, setSeason, isBackground)
-│   ├── DiseaseClassifier.java          — Whole-leaf contamination + dominant disease (contaminationPercent, dominantDisease, severityLabel)
-│   ├── LeafAnalyser.java               — Full leaf analysis with 95% CI (buildReport, contaminationPercent, dominantDisease)
-│   ├── SimilarityDetector.java         — Compares two leaf graphs (compare, colorDistance, isSimilar, globalMeanRGB)
-│   ├── Recommendations.java            — Treatment advice per disease and severity (recommend)
-│   └── Config.java                     — Global constants (BG_THRESHOLD_DARK, CLUSTER_THRESHOLD, BLOCK_SIZE, KNN_K)
-│
-├── 📦 DataTypes/                       (5 classes — custom data structures, no Java Collections)
-│   ├── MyList.java                     — List ADT interface (add, get, size, contains, isEmpty)
-│   ├── MyMap.java                      — Map ADT interface (put, get, containsKey, remove, size)
-│   ├── MyArrayList.java                — Dynamic array, grows when full (add, get, remove, size, iterator)
-│   ├── MyHashMap.java                  — Hash table with separate chaining (put, get, containsKey, remove, keys)
-│   └── MyQueue.java                    — Circular array queue used by BFS (enqueue, dequeue, isEmpty, size)
-│
-├── 📦 UI/                              (6 classes — JavaFX interface)
-│   ├── Main.java                       — Application entry point, toolbar, tabs, event wiring (start, handleUpload, runClassify, runSimilarity, runAnalyse, clearAll)
-│   ├── ClassifyPanel.java              — Disease classification results tab (build, clear)
-│   ├── SimilarityPanel.java            — Pairwise similarity matrix tab (build, clear)
-│   ├── AnalyserPanel.java              — Detailed analysis with CI table (build, clear)
-│   ├── UIHelper.java                   — Shared static helpers (gridCell, simColour, shorten, severityHex)
-│   └── TutorialHelper.java             — Anime-style interactive tutorial (showTutorial, createMascot, animateTypewriter)
-│
-
-```
-
-### Class Count
-
-| Package | Classes |
-|---|---|
-| Graphs | 15 |
-| DataTypes | 5 |
-| UI | 6 |
-| **Total** | **26** |
-
-### Dependency Hierarchy
-
-```
-Level 1 — Foundation
-  MyArrayList · MyHashMap · MyQueue · MyList · MyMap
-  PixelNode · RegionData · Config · UIHelper
-
-Level 2 — Graph Building
-  Vertex · Edge · IGraph · AdjacencyMapGraph
-  ImageSegmenter · ImageLoader
-
-Level 3 — Analysis
-  GraphAnalyzer · Classifier · DiseaseClassifier
-  SimilarityDetector
-
-Level 4 — Reporting
-  LeafAnalyser · Recommendations
-
-Level 5 — UI (depends on all above)
-  ClassifyPanel · SimilarityPanel · AnalyserPanel
-  TutorialHelper · Main
-```
-
----
-
-## Requirements
-
-| Requirement | Version |
-|---|---|
-| Java | 11 or higher |
-| JavaFX | 11 or higher |
-| Build tool | Maven or manual classpath |
-
-Supported image formats: `.jpg`, `.jpeg`, `.png`
-
----
-
-## Running the Application
-
-### With Maven
-```bash
+With Maven:
 mvn clean javafx:run
-```
 
-### Manual Compilation
-```bash
-javac --module-path /path/to/javafx/lib \
-      --add-modules javafx.controls,javafx.fxml,javafx.swing \
-      -cp src src/*.java src/Graphs/*.java src/Climate/*.java
+Without Maven, compile with the JavaFX module path on both the javac and java commands:
+javac --module-path /path/to/javafx/lib --add-modules javafx.controls,javafx.fxml,javafx.swing -cp src src/*.java src/Graphs/*.java src/DataTypes/*.java src/UI/*.java
+java --module-path /path/to/javafx/lib --add-modules javafx.controls,javafx.fxml,javafx.swing -cp src Main
 
-java --module-path /path/to/javafx/lib \
-     --add-modules javafx.controls,javafx.fxml,javafx.swing \
-     -cp src Main
-```
+#Usage
 
-### Usage
+1. Upload one or more leaf photos (.jpg or .png)
+2. Wait for the status bar to finish
+3. Click Classify for disease labels and treatment advice
+4. Click Similarity for the pairwise matrix (needs at least two images)
+5. Click Analyse for the detailed BFS stats and confidence intervals
+6. Optionally change the Season selector before re-running
 
-1. Click **📂 Upload Images** and select one or more `.jpg`/`.png` maize leaf photos
-2. Wait for the analysis to complete (status bar updates per image)
-3. Use the toolbar buttons to view results:
-   - **🔬 Classify** — disease labels and treatment recommendations
-   - **📊 Similarity** — pairwise image comparison matrix (requires ≥ 2 images)
-   - **📈 Analyse** — detailed BFS stats and confidence intervals
-4. Optionally change the **🌱 Season** selector to adjust the classifier's colour references
+#Who this is for
 
----
+Small-scale farmers who cannot afford an agronomist.
+Agricultural extension officers who visit multiple farms.
+Researchers who need a fast, offline first-pass classifier.
+Students who want to see graph algorithms applied to something real.
 
-## Team
+#Project
 
-**⚡ NAILit ⚡**
-
-> Built as part of a data structures and algorithms project focused on graph-based image processing and agricultural disease detection.
+Built for a data structures and algorithms. The graph code, the custom collections, and the BFS are the parts that matter academically. The JavaFX interface is there to make it usable.
